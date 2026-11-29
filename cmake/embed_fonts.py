@@ -37,6 +37,9 @@ def cut(path, unicodes):
     options.glyph_names = False
     options.notdef_outline = True
     font = TTFont(path)
+    for tag in UNUSED_TABLES: # TODO: the GSUB table of assets/fonts/lucide.ttf is broken
+        if tag in font:
+            del font[tag]
     if unicodes is None:
         unicodes = sorted(font.getBestCmap().keys())
     subsetter = subset.Subsetter(options)

@@ -7,7 +7,7 @@ namespace PlayerBar {
 
     constexpr float HEIGHT = 64.0f;
     constexpr float MARGIN = 12.0f;
-    constexpr float DOCK_HEIGHT = 72.0f;
+    constexpr float DOCK_HEIGHT = 64.0f;
 
     bool visible();
     bool docked();

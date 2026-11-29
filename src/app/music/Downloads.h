@@ -26,6 +26,14 @@ namespace Downloads {
 
     constexpr size_t HISTORY = 120;
 
+    enum class Naming { Title, ArtistTitle, TitleArtist };
+    enum class Grouping { None, Artist, ArtistAlbum };
+
+    Naming naming();
+    void setNaming(Naming value);
+    Grouping grouping();
+    void setGrouping(Grouping value);
+
     const std::vector<Task>& tasks();
     void add(const MusicSearch::Song& song);
     void add(const std::vector<MusicSearch::Song>& songs);

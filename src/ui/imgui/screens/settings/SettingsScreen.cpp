@@ -41,6 +41,7 @@ namespace SettingsScreen {
         using Page::FIELD_H;
 
         constexpr float SELECT_W = 180.0f;
+        constexpr float DEVICE_W = 250.0f;
         constexpr float WIDE_FIELD = 320.0f;
         constexpr float SIDE_W = 140.0f;
         constexpr float NAV_ITEM_H = 30.0f;
@@ -75,9 +76,10 @@ namespace SettingsScreen {
             return Page::right() - mainX();
         }
 
-        void select(const std::string& id, const std::shared_ptr<Choice>& choice, float rowY, bool blocked) {
+        void select(const std::string& id, const std::shared_ptr<Choice>& choice, float rowY, bool blocked,
+                    float width = SELECT_W) {
             SelectWidget widget(id, choice);
-            widget.bounds(Page::controlRight() - SELECT_W, rowY + Page::FIELD_Y, SELECT_W, FIELD_H).block(blocked);
+            widget.bounds(Page::controlRight() - width, rowY + Page::FIELD_Y, width, FIELD_H).block(blocked);
             widget.paint();
         }
 
@@ -140,13 +142,28 @@ namespace SettingsScreen {
                    y, blocked);
             y += Page::ROW_H;
 
-            Page::label("播放栏样式", y);
-            select("settings#bar",
-                   ModeBinding::mapped<bool>(
-                           "settings#bar", [] { return PlayerBar::docked(); },
-                           [](bool docked) { PlayerBar::setDocked(docked); },
-                           {{true, "贴在底部"}, {false, "悬浮卡片"}}),
-                   y, blocked);
+            Page::label("音乐淡入淡出", y);
+            toggle("settings#fade", [] { return Player::fade(); }, [](bool on) { Player::setFade(on); }, y, blocked);
+            y += Page::ROW_H;
+
+            Page::label("音量平衡", y);
+            toggle(
+                    "settings#balance", [] { return Player::volumeBalance(); },
+                    [](bool on) { Player::setVolumeBalance(on); }, y, blocked);
+            y += Page::ROW_H;
+
+            Page::label("输出设备", y);
+            std::vector<std::pair<std::string, std::string>> outputs = {{std::string(), "系统默认"}};
+            for (const std::string& name : Player::outputDevices()) {
+                outputs.emplace_back(name, name);
+            }
+            std::string active = Player::outputDevice();
+            select("settings#output",
+                   ModeBinding::mapped<std::string>(
+                           "settings#output", [] { return Player::outputDevice(); },
+                           [](const std::string& name) { Player::setOutputDevice(name); }, std::move(outputs),
+                           active.empty() ? "系统默认" : active),
+                   y, blocked, DEVICE_W);
             y += Page::ROW_H;
 
             Page::label("界面音效", y);
@@ -275,6 +292,28 @@ namespace SettingsScreen {
                            },
                            std::move(options)),
                    y, blocked);
+            y += Page::ROW_H;
+
+            Page::label("音乐命名格式", y);
+            select("settings#downloadNaming",
+                   ModeBinding::mapped<Downloads::Naming>(
+                           "settings#downloadNaming", [] { return Downloads::naming(); },
+                           [](Downloads::Naming value) { Downloads::setNaming(value); },
+                           {{Downloads::Naming::Title, "歌曲名"},
+                            {Downloads::Naming::ArtistTitle, "歌手 - 歌曲名"},
+                            {Downloads::Naming::TitleArtist, "歌曲名 - 歌手"}}),
+                   y, blocked);
+            y += Page::ROW_H;
+
+            Page::label("文件分类", y);
+            select("settings#downloadGrouping",
+                   ModeBinding::mapped<Downloads::Grouping>(
+                           "settings#downloadGrouping", [] { return Downloads::grouping(); },
+                           [](Downloads::Grouping value) { Downloads::setGrouping(value); },
+                           {{Downloads::Grouping::None, "关闭"},
+                            {Downloads::Grouping::Artist, "按歌手分"},
+                            {Downloads::Grouping::ArtistAlbum, "按歌手\\专辑分"}}),
+                   y, blocked);
         }
 
         void lookRows(float y, bool blocked) {
@@ -325,6 +364,15 @@ namespace SettingsScreen {
                    y, blocked);
             y += Page::ROW_H;
 
+            Page::label("播放栏样式", y);
+            select("settings#bar",
+                   ModeBinding::mapped<bool>(
+                           "settings#bar", [] { return PlayerBar::docked(); },
+                           [](bool docked) { PlayerBar::setDocked(docked); },
+                           {{true, "贴在底部"}, {false, "悬浮卡片"}}),
+                   y, blocked);
+            y += Page::ROW_H;
+
             Page::label("使用系统窗口边框", y);
             toggle(
                     "settings#systemFrame", [] { return Appearance::systemFrame(); },
@@ -357,11 +405,11 @@ namespace SettingsScreen {
                 case SECTION_LYRICS:
                     cardPage("settings#lyrics", DesktopLyrics::supported() ? 6 : 2, covered, lyricsRows);
                     break;
-                case SECTION_DOWNLOADS: cardPage("settings#downloads", 4, covered, downloadRows); break;
+                case SECTION_DOWNLOADS: cardPage("settings#downloads", 6, covered, downloadRows); break;
                 case SECTION_NETWORK: cardPage("settings#network", 1, covered, networkRows); break;
-                case SECTION_LOOK: cardPage("settings#look", 5, covered, lookRows); break;
+                case SECTION_LOOK: cardPage("settings#look", 6, covered, lookRows); break;
                 case SECTION_ABOUT: cardPage("settings#about", 3, covered, aboutRows); break;
-                default: cardPage("settings#playback", 3, covered, playbackRows); break;
+                default: cardPage("settings#playback", 5, covered, playbackRows); break;
             }
         }
 

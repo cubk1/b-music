@@ -47,6 +47,13 @@ namespace Player {
     void setVolume(float value);
     bool muted();
     void setMuted(bool value);
+    bool fade();
+    void setFade(bool value);
+    bool volumeBalance();
+    void setVolumeBalance(bool value);
+    std::vector<std::string> outputDevices();
+    const std::string& outputDevice();
+    void setOutputDevice(const std::string& name);
     void remember();
 
     Mode mode();

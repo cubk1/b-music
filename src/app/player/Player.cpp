@@ -40,6 +40,9 @@ namespace Player {
         int ticket = 0;
         float volumeLevel = 0.8f;
         bool mute = false;
+        bool fadeEnabled = false;
+        bool balanceEnabled = false;
+        std::string outputName;
         Mode playMode = Mode::Loop;
         Quality preferred = Quality::Exhigh;
         std::string delivered;
@@ -336,6 +339,9 @@ namespace Player {
             nlohmann::json& data = Config::data();
             data["volume"] = volumeLevel;
             data["muted"] = mute;
+            data["fade"] = fadeEnabled;
+            data["volumeBalance"] = balanceEnabled;
+            data["outputDevice"] = outputName;
             data["playMode"] = (int) playMode;
             data["quality"] = (int) preferred;
             Config::save();
@@ -365,9 +371,15 @@ namespace Player {
         const nlohmann::json& data = Config::data();
         volumeLevel = std::clamp(data.value("volume", 0.8f), 0.0f, 1.0f);
         mute = data.value("muted", false);
+        fadeEnabled = data.value("fade", false);
+        balanceEnabled = data.value("volumeBalance", false);
+        outputName = data.value("outputDevice", std::string());
         playMode = (Mode) std::clamp(data.value("playMode", (int) Mode::Loop), 0, MODE_COUNT - 1);
         preferred = (Quality) std::clamp(data.value("quality", (int) Quality::Exhigh), 0, QUALITY_COUNT - 1);
         HttpStream::purge();
+        AudioOutput::setFade(fadeEnabled);
+        AudioOutput::setBalance(balanceEnabled);
+        AudioOutput::setDevice(outputName);
         applyVolume();
         restoreQueue();
     }
@@ -633,6 +645,43 @@ namespace Player {
     void setMuted(bool value) {
         mute = value;
         applyVolume();
+        persist();
+    }
+
+    bool fade() {
+        return fadeEnabled;
+    }
+
+    void setFade(bool value) {
+        fadeEnabled = value;
+        AudioOutput::setFade(value);
+        persist();
+    }
+
+    bool volumeBalance() {
+        return balanceEnabled;
+    }
+
+    void setVolumeBalance(bool value) {
+        balanceEnabled = value;
+        AudioOutput::setBalance(value);
+        persist();
+    }
+
+    std::vector<std::string> outputDevices() {
+        return AudioOutput::devices();
+    }
+
+    const std::string& outputDevice() {
+        return outputName;
+    }
+
+    void setOutputDevice(const std::string& name) {
+        if (name == outputName) {
+            return;
+        }
+        outputName = name;
+        AudioOutput::setDevice(name);
         persist();
     }
 
