@@ -234,13 +234,14 @@ namespace PlayerBar {
 
         float volumeButton(float end, float cy, bool blocked) {
             float volumeX = end - HIT * 0.5f;
+            VolumePopup::setAnchor(volumeX, cy - HIT * 0.5f - 4.0f);
             bool silent = Player::muted() || Player::volume() <= 0.0f;
             int shape = (int) volumeShape(silent);
             bool volumeOpen = VolumePopup::isOpen();
             if (MusicRows::shapeButton("player#volume", shape, "音量", volumeX, cy, ICON_SIZE,
                                        volumeOpen ? UiTheme::textPrimary() : UiTheme::textMuted(),
                                        UiTheme::textPrimary(), blocked)) {
-                VolumePopup::toggle(volumeX, cy - HIT * 0.5f - 4.0f);
+                VolumePopup::toggle();
             }
             if (!blocked && NewUi::hit(volumeX - HIT * 0.5f, cy - HIT * 0.5f, HIT, HIT) && NewUi::wheel() != 0.0f) {
                 float base = Player::muted() ? 0.0f : Player::volume();

@@ -38,9 +38,16 @@ namespace VolumePopup {
         bool dragging = false;
         float anchorX = 0.0f;
         float anchorBottom = 0.0f;
-        float rectX = 0.0f;
-        float rectY = 0.0f;
+        float slideOffset = 0.0f;
         double closedAt = -10.0;
+
+        float left() {
+            return anchorX - WIDTH * 0.5f;
+        }
+
+        float top() {
+            return anchorBottom - HEIGHT + slideOffset;
+        }
 
         void releasePopup() {
             opened = false;
@@ -90,6 +97,8 @@ namespace VolumePopup {
             }
 
             bool contains(float x, float y) override {
+                float rectX = left();
+                float rectY = top();
                 return x >= rectX && x <= rectX + WIDTH && y >= rectY && y <= rectY + HEIGHT;
             }
         };
@@ -102,8 +111,9 @@ namespace VolumePopup {
                 return;
             }
             float eased = 1.0f - (float) std::pow(1.0f - open, 3.0);
-            rectX = anchorX - WIDTH * 0.5f;
-            rectY = anchorBottom - HEIGHT + (1.0f - eased) * 8.0f;
+            slideOffset = (1.0f - eased) * 8.0f;
+            float rectX = left();
+            float rectY = top();
             float saved = UiRender::alphaMul;
             UiRender::alphaMul = saved * open;
             UiRender::shadow(rectX, rectY, WIDTH, HEIGHT, Page::CARD_RADIUS, 16.0f, 4.0f, UiRender::color(0, 0, 0, 80));
@@ -155,7 +165,12 @@ namespace VolumePopup {
         }
     }
 
-    void toggle(float centerX, float bottom) {
+    void setAnchor(float centerX, float bottom) {
+        anchorX = centerX;
+        anchorBottom = bottom;
+    }
+
+    void toggle() {
         if (opened) {
             close();
             return;
@@ -167,8 +182,6 @@ namespace VolumePopup {
             registered = true;
             UiOverlays::addLayerBefore(&layer, UiOverlays::sub);
         }
-        anchorX = centerX;
-        anchorBottom = bottom;
         UiOverlays::openOn(nullptr, &layer);
         opened = true;
     }

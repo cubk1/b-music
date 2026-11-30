@@ -2,7 +2,8 @@
 
 namespace VolumePopup {
 
-    void toggle(float centerX, float bottom);
+    void setAnchor(float centerX, float bottom);
+    void toggle();
     void close();
     bool isOpen();
 }
